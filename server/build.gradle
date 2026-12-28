@@ -22,7 +22,7 @@ repositories {
 
 dependencies {
 	api rootProject.project("protocol")
-	api group: 'io.netty', name: 'netty-all', version: '4.2.7.Final'
+	api group: 'io.netty', name: 'netty-all', version: '4.2.22.Final'
 	implementation group: 'jakarta.annotation', name: 'jakarta.annotation-api', version: '2.1.1'
 	implementation 'org.javatuples:javatuples:1.2'
 
@@ -30,7 +30,5 @@ dependencies {
 
 	// for Netty Test
 	testImplementation group: 'org.slf4j', name: 'slf4j-simple', version: slf4j_version
-	testImplementation 'org.bouncycastle:bcprov-jdk15on:1.70'
-	testImplementation 'org.bouncycastle:bcpkix-jdk15on:1.70'
-	testImplementation 'org.bouncycastle:bcutil-jdk15on:1.70'
+	testRuntimeOnly 'org.bouncycastle:bcpkix-jdk18on:1.87'
 }
