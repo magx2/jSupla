@@ -514,7 +514,11 @@ class StructParser implements Parser<Struct> {
 								// example: fooCount -> foo
 								def countCheck2 = secondToLast.name == last.name + "Count"
 
-								if (sizeCheck || countCheck || secondToLastIsSize || countCheck2) {
+								def channelIdCount = output.name == 'SuplaDeviceIdentities' &&
+									last.name == 'channelId' && secondToLast.name == 'channelCount'
+								def aclCount = output.name == 'SuplaSetSuplanSourceAssociation' &&
+									last.name == 'acl' && secondToLast.name == 'aclEntryCount'
+								if (sizeCheck || countCheck || secondToLastIsSize || countCheck2 || channelIdCount || aclCount) {
 									if (last.arraySize != "SUPLA_CHANNELEXTENDEDVALUE_PACK_MAXDATASIZE") {
 										secondToLast.extraCheck = "sizeMax(%s, $last.arraySize)"
 									}
@@ -838,6 +842,45 @@ task parseProtoh {
 			def structsOutputFile = rootDir.resolve("traits.json")
 			structsOutputFile.write(structsJson)
 		}
+
+		// The SupLAN association requests are only sent from the server to the device.
+		structs.findAll { it.rawName in [
+			'TSDS_SuplaSetSuplanSourceAssociation',
+			'TSDS_SuplaSetSuplanDestinationAssociation',
+		] }.each { struct ->
+			struct.rawName = struct.rawName.replaceFirst('^TSDS_', 'TSD_')
+			struct.prefix = 'TSD'
+		}
+		// SUPLA still sends the original four-byte action trigger config to some devices.
+		def actionTrigger = structs.find { it.rawName == 'TChannelConfig_ActionTrigger' }
+		def actionTriggerV29 = new Struct(actionTrigger.properties)
+		actionTriggerV29.name = 'ChannelConfigActionTriggerV29'
+		actionTriggerV29.rawName = 'TChannelConfig_ActionTrigger_V29'
+		actionTriggerV29.fields = actionTrigger.fields.collect { field ->
+			if (field instanceof UnionField && field.fields*.name.contains('temporaryUnlockSensorChannelId')) {
+				return new SimpleField(field.fields.first().properties + [
+					type: 'int',
+					javaDoc: 'Channel ID for clients, or the packed presence flag and channel number for devices.',
+				])
+			}
+			return field
+		}
+		actionTrigger.fields = [actionTrigger.fields.first()]
+		structs.add(actionTriggerV29)
+
+		// The schedule envelope transmits its actual header and payload lengths.
+		def schedule = structs.find { it.rawName == 'TChannelConfig_ExtendedWeeklySchedule' }
+		def headerSize = schedule.fields.find { it.name == 'headerSize' }
+		headerSize.extraCheck = 'sizeMin(%s, SUPLA_EXTENDED_WEEKLY_SCHEDULE_HEADER_SIZE)'
+		def payloadSize = schedule.fields.find { it.name == 'payloadSize' }
+		payloadSize.extraCheck = 'sizeMax(%s, SUPLA_CHANNEL_CONFIG_MAXSIZE - headerSize)'
+		def payload = schedule.fields.last()
+		payload.arraySize = 'payloadSize'
+		schedule.fields.add(schedule.fields.size() - 1, new SimpleField(payload.properties + [
+			name: 'headerExtension',
+			arraySize: '(headerSize - SUPLA_EXTENDED_WEEKLY_SCHEDULE_HEADER_SIZE)',
+			javaDoc: 'Additional header bytes before the payload.',
+		]))
 
 		// change TSDS_SetDeviceConfig to TDS_SetDeviceConfig and TSD_SetDeviceConfig
 		invoke {
@@ -1281,6 +1324,11 @@ class Names {
 			|| name == "TValve_Value"
 			|| name == "TThermostat_Value"
 			|| name == "TAction_RGBW_Parameters"
+			|| name == "TAction_AT_Parameters"
+			|| name == "TAction_Relay_Parameters"
+			|| name == "TDeviceConfig_ThermalProtection"
+			|| name == "TDeviceConfig_InputActivation"
+			|| name.startsWith("TSuplaSuplan")
 			|| name == "TSuplaChannelExtendedValue") {
 			return classNameCase(name.substring(1))
 		}
@@ -1372,6 +1420,7 @@ class Names {
 			|| name == "ModbusSerialConfig"
 			|| name == "ModbusNetworkConfig"
 			|| name == "ModbusConfigProperties"
+			|| name.startsWith("TSuplaSuplan")
 			|| name == "TSuplaChannelExtendedValue") {
 			return "T"
 		}

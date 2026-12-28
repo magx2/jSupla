@@ -107,6 +107,11 @@ ext.callTypes = [
 	[proto: "TDS_SubdeviceDetails", callType: "SUPLA_DS_CALL_SET_SUBDEVICE_DETAILS"],
 	[proto: "TDS_SetDeviceConfig", callType: "SUPLA_DS_CALL_SET_DEVICE_CONFIG"],
 	[proto: "TDS_SetDeviceConfigResult", callType: "SUPLA_DS_CALL_SET_DEVICE_CONFIG_RESULT"],
+	[proto: "TDS_SuplaDeviceIdentitiesResult", callType: "SUPLA_DS_CALL_SUPLAN_DEVICE_IDENTITIES_RESULT"],
+	[proto: "TDS_SuplaSetSuplanSourceAssociationResult", callType: "SUPLA_DS_CALL_SET_SUPLAN_SOURCE_ASSOCIATION_RESULT"],
+	[proto: "TDS_SuplaSetSuplanDestinationAssociationResult", callType: "SUPLA_DS_CALL_SET_SUPLAN_DESTINATION_ASSOCIATION_RESULT"],
+	[proto: "TDS_SuplaEnsureResourceAccess", callType: "SUPLA_DS_CALL_ENSURE_SUPLAN_RESOURCE_ACCESS"],
+	[proto: "TDS_SuplaSetSuplanResourceBindingsResult", callType: "SUPLA_DS_CALL_SET_SUPLAN_RESOURCE_BINDINGS_RESULT"],
 	[proto: "", callType: "SUPLA_DS_CALL_SET_CHANNEL_CONFIG"],
 	// sc
 	[proto: "TSC_SuplaRegisterClientResult", callType: "SUPLA_SC_CALL_REGISTER_CLIENT_RESULT"],
@@ -161,6 +166,13 @@ ext.callTypes = [
 	[proto: "TSD_ChannelConfigFinished", callType: "SUPLA_SD_CALL_CHANNEL_CONFIG_FINISHED"],
 	[proto: "TSD_SetDeviceConfig", callType: "SUPLA_SD_CALL_SET_DEVICE_CONFIG"],
 	[proto: "TSD_SetDeviceConfigResult", callType: "SUPLA_SD_CALL_SET_DEVICE_CONFIG_RESULT"],
+	[proto: "", callType: "SUPLA_SD_CALL_DEVICE_SYNC_DONE"],
+	[proto: "TSD_SuplaDeviceIdentities", callType: "SUPLA_SD_CALL_SUPLAN_DEVICE_IDENTITIES"],
+	[proto: "TSD_SuplaSetSuplanSourceAssociation", callType: "SUPLA_SD_CALL_SET_SUPLAN_SOURCE_ASSOCIATION"],
+	[proto: "TSD_SuplaSetSuplanDestinationAssociation", callType: "SUPLA_SD_CALL_SET_SUPLAN_DESTINATION_ASSOCIATION"],
+	[proto: "TSD_SuplaEnsureResourceAccessResult", callType: "SUPLA_SD_CALL_ENSURE_SUPLAN_RESOURCE_ACCESS_RESULT"],
+	[proto: "TSD_SuplaSetSuplanResourceBindings", callType: "SUPLA_SD_CALL_SET_SUPLAN_RESOURCE_BINDINGS"],
+	[proto: "TSD_SuplaRemoteChannelState", callType: "SUPLA_SD_CALL_REMOTE_CHANNEL_STATE"],
 	[proto: "TSD_ChannelConfig", callType: "SUPLA_SD_CALL_SET_CHANNEL_CONFIG"],
 	// sdc
 	[proto: "TSDC_SuplaGetVersionResult", callType: "SUPLA_SDC_CALL_GETVERSION_RESULT"],
@@ -178,6 +190,11 @@ ext.callTypes = [
 //	[proto:'TSDS_SetDeviceConfigResult', callType: "SUPLA_SDS_CALL_SET_DEVICE_CONFIG_RESULT"],
 ]
 ext.noCallTypes = new HashSet([
+	'TChannelConfig_ActionTrigger_V29',
+	'TSuplaSuplanAclEntry',
+	'TSuplaSuplanPeerContext',
+	'TSuplaSuplanResource',
+	'TSuplaSuplanResourceBinding',
 	'TDeviceConfig_PowerStatusLed',
 	'TDS_SubdeviceDetails',
 	'TChannelConfig_PowerSwitch',
@@ -347,6 +364,16 @@ ext.noCallTypes = new HashSet([
 ])
 
 ext.dynamicSize = [
+	'ChannelConfigExtendedWeeklySchedule',
+	'SuplaDeviceIdentities',
+	'SuplaSetSuplanSourceAssociation',
+	'SuplaSetSuplanSourceAssociationResult',
+	'SuplaSetSuplanDestinationAssociation',
+	'SuplaSetSuplanDestinationAssociationResult',
+	'SuplaEnsureResourceAccess',
+	'SuplaSetSuplanResourceBindings',
+	'SuplaSetSuplanResourceBindingsResult',
+	'SuplaRemoteChannelState',
 	'ElectricityMeterExtendedValue',
 	'ElectricityMeterExtendedValueV2',
 	'SetCaption',
