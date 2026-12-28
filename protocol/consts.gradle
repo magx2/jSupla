@@ -13,6 +13,8 @@ List overrides = [
 	[name: "SUPLA_CHANNELEXTENDEDVALUE_SIZE", value: "1024"],
 	[name: "EM_MEASUREMENT_COUNT", value: "5"],
 	[name: "PROTO_ICACHE_FLASH", value: "true"],
+	[name: "ACTION_HVAC_SWITCH_TO_PROGRAM_MODE", value: "ACTION_SWITCH_TO_PROGRAM_MODE"],
+	[name: "ACTION_HVAC_SWITCH_TO_MANUAL_MODE", value: "ACTION_SWITCH_TO_MANUAL_MODE"],
 ]
 
 class Const {
@@ -44,6 +46,11 @@ def consts = [
 	[
 		name   : "ChannelFlag",
 		prefix : "SUPLA_CHANNEL_FLAG_",
+		extraJavaCode: '''
+			@Deprecated
+			public static final ChannelFlag SUPLA_CHANNEL_FLAG_RELAY_MODE_ONCE_SUPPORTED =
+			    SUPLA_CHANNEL_FLAG_RELAY_MODE_START_SUPPORTED;
+		''',
 		options: [valueType : "long",
 				  findByMask: true]] as Const,
 	[
@@ -203,6 +210,12 @@ def consts = [
 		prefix : "SUPLA_BUTTON_MODE_"] as Const,
 	[
 		name   : "RelayMode",
+		extraJavaCode: '''
+			@Deprecated
+			public static final RelayMode SUPLA_RELAY_MODE_ON_ONCE = SUPLA_RELAY_MODE_START_ON;
+			@Deprecated
+			public static final RelayMode SUPLA_RELAY_MODE_OFF_ONCE = SUPLA_RELAY_MODE_START_OFF;
+		''',
 		prefix : "SUPLA_RELAY_MODE_"] as Const,
 ]
 consts.each { constDef ->
@@ -323,6 +336,7 @@ task constsGenerator {
 		java += Stream.concat(genericConsts.stream(), overrides.stream())
 			.filter { !it.name.startsWith("_") }
 			.filter { it.name != "timeval" }
+			.filter { it.name != "SUPLA_SRPC_PACKET_LOG_ENABLED" }
 			.filter { it.name != "SUPLA_CHANNELEXTENDEDVALUE_PACK_MAXDATASIZE" }
 			.filter { consts.stream().noneMatch { constDef -> constDef.filter(it.name) } }
 			.map { generateConst(it, genericConsts) }
